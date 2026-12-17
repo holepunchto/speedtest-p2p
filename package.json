@@ -62,5 +62,11 @@
     "url": "https://github.com/holepunchto/speedtest-p2p.git"
   },
   "author": "Holepunch",
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "pear": {
+    "disclaimer": {
+      "text": "Pear Labs - experimental.\nThis app was built by members of the Pear and Platform team to explore ideas and show what's possible on the platform. It has been given a light review and is considered trustworthy to install and run, but it does not carry the guarantees of first-class software: there is no commitment to maintenance, backwards compatibility, security response times or long-term availability. Do not rely on it for anything critical.",
+      "prompt": true
+    }
+  }
 }
