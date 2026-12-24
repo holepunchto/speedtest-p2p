@@ -31,6 +31,7 @@ if (!updates || isInfoRequest) {
     name: isWindows ? `${pkg.name}.exe` : pkg.name,
     app: os.execPath()
   })
+  app.on('error', (err) => console.error('[app:error]', err))
   process.on('SIGINT', () => app.exit(130))
   process.on('SIGTERM', () => app.exit(143))
   try {

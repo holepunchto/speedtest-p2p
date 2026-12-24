@@ -16,7 +16,7 @@ const cli = command(
 )
 
 module.exports = function main(argv = Bare.argv.slice(2)) {
-  return cli.parse(argv)
+  return cli.parse(argv)?.running
 }
 
 function onerror(err) {
