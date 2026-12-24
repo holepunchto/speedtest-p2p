@@ -2,6 +2,10 @@
 
 const b4a = require('b4a')
 const { randomBytes } = require('bare-crypto')
+const fs = require('bare-fs')
+const os = require('bare-os')
+const path = require('bare-path')
+const { spawn } = require('bare-subprocess')
 const { KeyMsg, style } = require('bare-tui')
 const test = require('brittle')
 const createTestnet = require('hyperdht/testnet')
@@ -744,6 +748,29 @@ test('four peers test together, serve concurrently, and repeat', { timeout: 20_0
   t.ok(repeated.verified)
   t.ok(repeated.downloadSpeed > 0)
   t.ok(repeated.uploadSpeed > 0)
+})
+
+test('the updater runs while the app is open', async (t) => {
+  const dir = await t.tmp()
+  const bare = path.join(dir, path.basename(os.execPath()))
+  fs.copyFileSync(os.execPath(), bare)
+
+  const args = [require.resolve('../bin.mjs'), '--updates', '--storage', dir, '--lobby', dir]
+  const app = spawn(bare, args, { stdio: ['ignore', 'ignore', 'pipe'] })
+  t.teardown(() => app.kill('SIGKILL'))
+
+  let exited = false
+  let stderr = ''
+  app.on('exit', () => (exited = true))
+  app.stderr.on('data', (data) => (stderr += data))
+
+  const opened = () => fs.existsSync(path.join(dir, 'pear-runtime'))
+  await waitFor(() => opened() || exited).catch(() => {})
+  await new Promise((resolve) => setTimeout(resolve, 2000))
+
+  t.ok(opened(), 'updater opened its storage')
+  t.absent(exited, 'app is still running')
+  t.is(stderr, '', 'no errors')
 })
 
 function createReceiptTest() {
